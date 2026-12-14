@@ -3,11 +3,11 @@
 #include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
-
+#include <errno.h>
 #define MAX_THREADS 1024
 #define MAX_SIZE 50000000
-#define PRINT(s) write(1, s, sizeof(s) - 1)
-
+#define PRINT(s) write_all(s, sizeof(s) - 1)
+static void write_all(const char *s, size_t n);
 typedef struct {
     int *a;
     int n;
@@ -33,7 +33,7 @@ static void output(long long x) {
         buf[--i] = '0' + x % 10;
         x /= 10;
     } while (x);
-    write(1, buf + i, sizeof(buf) - i);
+    write_all(buf + i, sizeof(buf) - i);
 }
 
 static long long now(void) {
@@ -138,4 +138,14 @@ int main(int argc, char **argv) {
     output(par);
     PRINT(" OK\n");
     return 0;
+}
+
+static void write_all(const char *s, size_t n) {
+    while (n > 0) {
+        ssize_t written = write(STDOUT_FILENO, s, n);
+        if (written < 0 && errno == EINTR) continue;
+        if (written <= 0) _exit(5);
+        s += written;
+        n -= written;
+    }
 }
