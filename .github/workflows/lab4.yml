@@ -1,0 +1,18 @@
+name: Lab 4
+on:
+  push:
+    branches: [main]
+    paths: ['lab4/*.c', 'lab4/*.h', 'lab4/Makefile', 'lab4/test.py']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make -C lab4 test
+      - run: command -v strace || (sudo apt-get update && sudo apt-get install -y strace)
+      - run: make -C lab4 trace && cat lab4/linked.txt lab4/dynamic.txt
