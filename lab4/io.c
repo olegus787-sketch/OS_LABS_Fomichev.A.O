@@ -68,7 +68,8 @@ int run(Gcd divisor, Pi number, int (*change)(Gcd *, Pi *))
         int count = invalid ? -1 : parse(line, a);
         len = invalid = 0;
         if (count == 1 && a[0] == 0 && change) {
-            change(&divisor, &number);
+            if (change(&divisor, &number) < 0)
+                return 1;
         } else if (count == 3 && a[0] == 1 && a[1] && a[2]) {
             if (print_result(divisor(a[1], a[2]), 0) < 0)
                 return 1;
@@ -77,7 +78,8 @@ int run(Gcd divisor, Pi number, int (*change)(Gcd *, Pi *))
             if (print_result(result, 6) < 0)
                 return 1;
         } else if (count) {
-            write(2, "Invalid command\n", 16);
+            if (write(2, "Invalid command\n", 16) != 16)
+                return 1;
         }
         if (!n)
             return 0;
